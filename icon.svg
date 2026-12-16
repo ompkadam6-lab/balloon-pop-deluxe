@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="balloon" x1="120" y1="100" x2="370" y2="370" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF7A7F"/>
+      <stop offset="1" stop-color="#FF595E"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="165" y1="130" x2="242" y2="250" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="#56CCF2"/>
+  <circle cx="414" cy="106" r="44" fill="#FFF2A6" opacity=".8"/>
+  <path d="M256 80c-77 0-132 57-132 140 0 74 48 129 117 147l15 19 15-19c69-18 117-73 117-147 0-83-55-140-132-140Z" fill="url(#balloon)"/>
+  <ellipse cx="198" cy="197" rx="27" ry="64" transform="rotate(28 198 197)" fill="url(#shine)"/>
+  <path d="m242 367 14 19 14-19" fill="#E84651"/>
+  <path d="M256 386c-5 25 21 32 4 54-15 18-1 35-5 55" fill="none" stroke="#B93742" stroke-linecap="round" stroke-width="8"/>
+  <path d="M160 325c22 20 53 33 87 36" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-opacity=".35" stroke-width="7"/>
+</svg>

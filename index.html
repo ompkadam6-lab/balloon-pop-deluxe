@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Balloon Pop Deluxe — A colorful, rewarding arcade game for kids." />
+  <meta name="theme-color" content="#56CCF2" />
+  <title>Balloon Pop! Deluxe</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="theme-sky">
+  <!-- Animated Background Layer (Clouds / Bubbles / Stars) -->
+  <div id="bg-decor" class="bg-decor" aria-hidden="true"></div>
+  <div id="freeze-tint" class="freeze-tint" aria-hidden="true"></div>
+
+  <!-- Top HUD -->
+  <header id="hud" aria-live="polite">
+    <div class="hud-group">
+      <div class="badge">🎈 <span id="score">0</span></div>
+      <div class="badge">⭐ <span id="total-stars">0</span></div>
+      <div class="badge" id="time-badge">⏱️ <span id="time">35</span>s</div>
+    </div>
+    <div class="hud-controls">
+      <button id="trophies-btn" class="icon-btn" aria-label="Trophies & Themes" title="Trophies & Themes">🏅</button>
+      <button id="leaderboard-btn" class="icon-btn" aria-label="Leaderboard" title="Leaderboard">🏆</button>
+      <button id="settings-btn" class="icon-btn" aria-label="Settings" title="Settings">⚙️</button>
+      <button id="fullscreen-btn" class="icon-btn" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+      <button id="pause-btn" class="icon-btn" aria-label="Pause game" title="Pause" disabled>⏸️</button>
+    </div>
+  </header>
+
+  <!-- Combo Indicator -->
+  <div id="combo-banner" class="combo-banner hidden" aria-hidden="true">🔥 2x COMBO!</div>
+  <div id="target-banner" class="target-banner hidden" aria-live="polite"></div>
+  <div id="mascot-buddy" class="mascot-buddy hidden" aria-live="polite">
+    <div id="mascot-speech" class="mascot-speech hidden">Yay!</div>
+    <div id="mascot-avatar" class="mascot-avatar">🐶</div>
+    <span id="mascot-accessory" class="mascot-accessory hidden" aria-hidden="true"></span>
+  </div>
+
+  <!-- Play Area -->
+  <main id="game-area" aria-label="Balloon Pop Play Area"></main>
+
+  <!-- Main / Pause / Game Over Overlay -->
+  <div id="overlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div id="welcome-balloons" aria-hidden="true"></div>
+    <div class="modal-card">
+      <aside id="ios-install-hint" class="ios-install-hint hidden" role="note">
+        <span>📲 On iPhone/iPad: Tap Share, then Add to Home Screen to play offline!</span>
+        <button id="dismiss-ios-install-hint" type="button" aria-label="Dismiss install tip">×</button>
+      </aside>
+      <button id="active-player-pill" type="button" class="active-player-pill">
+        <span class="player-avatar-badge active-player-avatar-badge">
+          <span id="active-player-avatar" class="player-avatar-emoji">🐶</span>
+          <span id="active-player-accessory" class="player-avatar-accessory hidden" aria-hidden="true"></span>
+        </span>
+        <span id="active-player-name">Player 1</span>
+        <span class="active-player-switch">• Switch Kid</span>
+      </button>
+      <h1 id="overlay-title">🎈 Balloon Pop!</h1>
+      <div id="star-rating" class="star-rating hidden" aria-label="Round star rating"></div>
+      <p id="overlay-message">Pop balloons, build combos, and unlock worlds!</p>
+
+      <div class="legend" id="legend">
+        <span>🎈 +1</span>
+        <span>⭐ +5</span>
+        <span>⏱️ +3s</span>
+        <span>🌈 Pop All</span>
+        <span>❄️ Slow-Mo</span>
+      </div>
+
+      <section id="daily-missions" class="daily-missions" aria-labelledby="daily-missions-title">
+        <h2 id="daily-missions-title">✨ Daily Missions</h2>
+        <ul id="daily-mission-list" class="daily-mission-list"></ul>
+      </section>
+
+      <!-- High Score Name Entry (Shown only on new Top 5 score) -->
+      <div id="highscore-form" class="highscore-form hidden">
+        <p class="hs-prompt">🎉 Top 5 Score! Save your name:</p>
+        <div class="avatar-picker" id="avatar-picker">
+          <button type="button" class="avatar-btn active" data-avatar="🐶">🐶</button>
+          <button type="button" class="avatar-btn" data-avatar="🐱">🐱</button>
+          <button type="button" class="avatar-btn" data-avatar="🦖">🦖</button>
+          <button type="button" class="avatar-btn" data-avatar="🦄">🦄</button>
+          <button type="button" class="avatar-btn" data-avatar="🚀">🚀</button>
+          <button type="button" class="avatar-btn" data-avatar="🤖">🤖</button>
+        </div>
+        <div class="hs-input-row">
+          <input type="text" id="player-name" maxlength="16" placeholder="Your Name" autocomplete="off" />
+          <button type="button" id="save-score-btn" class="small-btn">Save</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="primary-btn" class="primary-btn">Play Now</button>
+        <button id="restart-btn" class="secondary-btn hidden">Restart</button>
+        <button id="menu-btn" class="secondary-btn hidden">Main Menu</button>
+        <button id="install-app-btn" class="secondary-btn hidden">📲 Install App</button>
+      </div>
+      <p id="kid-safe-footer" class="kid-safe-footer">🛡️ 100% Kid-Safe • No Ads • Offline Ready</p>
+    </div>
+  </div>
+
+  <!-- Difficulty Selection Popup -->
+  <div id="difficulty-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title">
+    <div class="modal-card">
+      <h2 id="diff-modal-title">🎯 Choose Difficulty</h2>
+      <p>Pick how fast the balloons float!</p>
+      <div id="mode-picker" class="mode-picker" aria-label="Game mode">
+        <button type="button" class="mode-btn active" data-mode="classic">🎈 Classic</button>
+        <button type="button" class="mode-btn" data-mode="abc">🔤 ABC Pop</button>
+        <button type="button" class="mode-btn" data-mode="math">🔢 Math Pop</button>
+        <button type="button" class="mode-btn" data-mode="animals">🐾 Animals</button>
+        <button type="button" class="mode-btn" data-mode="colors">🎨 Colors</button>
+      </div>
+      <div class="diff-choice-list">
+        <button type="button" class="diff-choice-btn easy" data-diff="easy">
+          <span>🐢 Easy</span>
+          <small>Slow &amp; relaxing (35s)</small>
+        </button>
+        <button type="button" class="diff-choice-btn normal" data-diff="normal">
+          <span>🐇 Normal</span>
+          <small>Fun arcade pace (30s)</small>
+        </button>
+        <button type="button" class="diff-choice-btn fast" data-diff="fast">
+          <span>🚀 Fast</span>
+          <small>Super speed challenge (30s)</small>
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="diff-back-btn" class="secondary-btn">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <h2 id="settings-title">⚙️ Settings</h2>
+      <div class="setting-row">
+        <label for="sfx-volume">🔊 Sound Volume: <span id="sfx-val">80%</span></label>
+        <input type="range" id="sfx-volume" min="0" max="100" value="80" />
+      </div>
+      <div class="setting-row toggle-row">
+        <span>🎵 Background Music</span>
+        <label class="switch">
+          <input type="checkbox" id="bgm-toggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row toggle-row">
+        <span>👶 Toddler / Endless Mode (No Timer)</span>
+        <label class="switch">
+          <input type="checkbox" id="endless-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row toggle-row">
+        <span>🗣️ Voice Cheers</span>
+        <label class="switch">
+          <input type="checkbox" id="voice-cheers-toggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="reset-progress-btn" class="danger-btn">🗑️ Reset Scores &amp; Progress</button>
+        <button class="primary-btn close-modal-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="leaderboard-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="modal-card">
+      <h2 id="lb-title">🏆 Leaderboard</h2>
+      <div class="lb-tabs" id="lb-tabs">
+        <button class="lb-tab active" data-diff="easy">Easy</button>
+        <button class="lb-tab" data-diff="normal">Normal</button>
+        <button class="lb-tab" data-diff="fast">Fast</button>
+      </div>
+      <ol id="leaderboard-list" class="leaderboard-list"></ol>
+      <div class="modal-actions">
+        <button class="primary-btn close-modal-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trophies & Themes Modal -->
+  <div id="trophies-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="trophies-title">
+    <div class="modal-card wide-card">
+      <h2 id="trophies-title">🏅 Worlds & Stickers</h2>
+      <p class="sub-info">Your Stars: ⭐ <strong id="modal-stars">0</strong></p>
+
+      <h3 class="section-label">🌍 Select World</h3>
+      <div id="theme-grid" class="theme-grid"></div>
+
+      <h3 class="section-label">🎈 Balloon Skins</h3>
+      <div id="balloon-skin-grid" class="skin-grid"></div>
+
+      <h3 class="section-label">👑 Mascot Dress-Up</h3>
+      <div id="mascot-accessory-grid" class="accessory-grid"></div>
+
+      <h3 class="section-label">🎖️ Sticker Book</h3>
+      <div id="badge-grid" class="badge-grid"></div>
+
+      <div class="modal-actions">
+        <button class="primary-btn close-modal-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sibling Profiles -->
+  <div id="profile-switcher-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-switcher-title">
+    <div class="modal-card profile-switcher-card">
+      <h2 id="profile-switcher-title">👧👦 Who's Playing?</h2>
+      <p>Choose a player or make a profile just for you.</p>
+      <div id="profile-list" class="profile-list"></div>
+      <button type="button" id="add-profile-btn" class="primary-btn">➕ Add Kid Profile</button>
+
+      <section id="profile-editor" class="profile-editor hidden" aria-labelledby="profile-editor-title">
+        <h3 id="profile-editor-title">🌟 Create Kid Profile</h3>
+        <label class="profile-name-label" for="profile-name-input">Your name</label>
+        <input id="profile-name-input" type="text" maxlength="16" autocomplete="off" placeholder="Player name" />
+        <p class="profile-avatar-label">Pick your avatar</p>
+        <div id="profile-avatar-picker" class="profile-avatar-picker" role="group" aria-label="Choose an avatar">
+          <button type="button" class="profile-avatar-btn active" data-avatar="🐶" aria-label="Dog">🐶</button>
+          <button type="button" class="profile-avatar-btn" data-avatar="🐱" aria-label="Cat">🐱</button>
+          <button type="button" class="profile-avatar-btn" data-avatar="🦖" aria-label="Dinosaur">🦖</button>
+          <button type="button" class="profile-avatar-btn" data-avatar="🦄" aria-label="Unicorn">🦄</button>
+          <button type="button" class="profile-avatar-btn" data-avatar="🚀" aria-label="Rocket">🚀</button>
+          <button type="button" class="profile-avatar-btn" data-avatar="🤖" aria-label="Robot">🤖</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="save-profile-btn" class="primary-btn">Save Profile</button>
+          <button type="button" id="cancel-profile-edit-btn" class="secondary-btn">Back</button>
+        </div>
+      </section>
+
+      <div class="modal-actions">
+        <button type="button" id="close-profile-switcher-btn" class="secondary-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Gate -->
+  <div id="parent-gate-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="parent-gate-title">
+    <div class="modal-card parent-gate-card">
+      <h2 id="parent-gate-title">🔒 Grown-Ups Only</h2>
+      <p>Solve this quick math check to continue:</p>
+      <form id="parent-gate-form">
+        <p id="parent-gate-question" class="parent-gate-question"></p>
+        <label for="parent-gate-answer" class="parent-gate-label">Your answer</label>
+        <input id="parent-gate-answer" class="parent-gate-answer" type="number" inputmode="numeric" step="1" autocomplete="off" />
+        <p id="parent-gate-error" class="parent-gate-error hidden" aria-live="polite"></p>
+        <div class="modal-actions">
+          <button type="submit" class="primary-btn">Continue</button>
+          <button type="button" id="parent-gate-cancel-btn" class="secondary-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./game.js" defer></script>
+</body>
+</html>
